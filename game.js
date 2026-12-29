@@ -1884,10 +1884,11 @@
       this.elProgressLabel.textContent = `SURVEY ${this.capturesInSector}/${this.capturesNeeded}`;
 
       if (this.combo >= 2) {
-        this.elCombo.classList.remove('hidden');
+        this.elCombo.classList.add('active');
         this.elComboVal.textContent = `×${this.combo}`;
       } else {
-        this.elCombo.classList.add('hidden');
+        this.elCombo.classList.remove('active');
+        this.elComboVal.textContent = '×1';
       }
 
       // Integrity pins
