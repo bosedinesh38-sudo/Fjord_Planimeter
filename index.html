@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fjord Planimeter — Glacier Survey Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Fjord Planimeter game canvas"></canvas>
+
+    <!-- Top instrumentation HUD (shown while playing / sector transition) -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-group hud-left">
+        <div class="hud-pill hud-stat">
+          <span class="hud-label">SECTOR</span>
+          <span id="hud-sector" class="hud-value">1</span>
+        </div>
+        <div class="hud-pill hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div id="hud-combo" class="hud-pill hud-combo hidden">
+          <span id="hud-combo-val">×2</span>
+        </div>
+        <div class="hud-pill hud-pins" title="Integrity Pins">
+          <span class="hud-label">PINS</span>
+          <div id="hud-pins-list" class="pins-row" aria-label="3 integrity pins remaining">
+            <span class="pin-dot active"></span>
+            <span class="pin-dot active"></span>
+            <span class="pin-dot active"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="planimeter-dial" id="planimeter-dial">
+          <div class="dial-gauge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="dial-svg">
+              <circle cx="32" cy="32" r="27" class="dial-ring-bg" />
+              <circle cx="32" cy="32" r="27" class="dial-ring-track" />
+              <circle cx="32" cy="32" r="27" class="dial-ring-progress" id="dial-ring-progress" />
+              <g id="dial-needle-group" transform="rotate(-120 32 32)">
+                <line x1="32" y1="34" x2="32" y2="11" class="dial-needle" />
+              </g>
+              <circle cx="32" cy="32" r="4" class="dial-hub" />
+            </svg>
+          </div>
+          <div class="dial-readout">
+            <div class="readout-col">
+              <span class="hud-label">AREA</span>
+              <span id="hud-area" class="readout-num readout-area">—</span>
+            </div>
+            <span class="readout-sep">/</span>
+            <div class="readout-col">
+              <span class="hud-label">TARGET</span>
+              <span id="hud-target" class="readout-num readout-target">6</span>
+            </div>
+          </div>
+          <div class="dial-meta">
+            <span id="hud-progress-label" class="hud-label">SURVEY 0/3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-pill hud-timer" id="hud-timer-pill">
+          <div class="timer-top">
+            <span class="hud-label">TIME</span>
+            <span id="hud-time" class="hud-value timer-val">75</span>
+          </div>
+          <div class="timer-bar-track">
+            <div id="hud-timer-bar" class="timer-bar-fill"></div>
+          </div>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="9" y1="6" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom micro controls bar while playing -->
+    <div id="bottom-bar" class="bottom-bar hidden">
+      <div id="control-hint" class="control-hint">
+        Click or drag grid edges to trace · Return to pin to measure · Backtrack to undo
+      </div>
+      <div class="action-buttons">
+        <button id="btn-undo" class="mini-btn" type="button" title="Undo Segment (Z / Backspace)">Undo</button>
+        <button id="btn-cancel" class="mini-btn" type="button" title="Cancel Trace (Esc)">Clear</button>
+      </div>
+    </div>
+
+    <!-- Sector banner -->
+    <div id="sector-banner" class="sector-banner hidden" aria-live="polite">
+      <span id="sector-banner-kicker" class="banner-kicker">SECTOR 1</span>
+      <h2 id="sector-banner-title" class="banner-title">CHARTED</h2>
+      <p id="sector-banner-sub" class="banner-sub">+200 Bonus · +12s</p>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <section id="overlay-title" class="overlay overlay-title">
+      <div class="glass-card title-card">
+        <div class="emblem">
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#d8ad62" stroke-width="2" />
+            <circle cx="24" cy="24" r="14" fill="none" stroke="rgba(167,226,245,0.5)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="11" y1="33" x2="26" y2="13" stroke="#e4bc73" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="26" y1="13" x2="36" y2="28" stroke="#c8e7f4" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="11" cy="33" r="3.2" fill="#d8ad62" />
+            <circle cx="26" cy="13" r="2.8" fill="#183244" stroke="#e4bc73" stroke-width="2" />
+            <circle cx="36" cy="28" r="3.2" fill="#3fd3e8" />
+          </svg>
+        </div>
+        <h1 class="title-heading">FJORD PLANIMETER</h1>
+        <p class="title-sub">Trace exact areas across drifting glacier floes with your brass planimeter rig.</p>
+
+        <div class="title-meta">
+          <span class="badge">ARCADE</span>
+          <span class="badge">MEDIUM</span>
+          <span class="badge" id="title-best-badge">BEST 0</span>
+        </div>
+
+        <button id="btn-play" class="primary-btn" type="button">
+          <span>BEGIN SURVEY</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+
+        <div class="controls-strip">
+          <span><kbd>Click</kbd> / <kbd>Drag</kbd> Trace edges</span>
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move stylus</span>
+          <span><kbd>Z</kbd> Undo</span>
+          <span><kbd>Esc</kbd> Clear</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="overlay-pause" class="overlay hidden">
+      <div class="glass-card modal-card">
+        <span class="banner-kicker">SURVEY PAUSED</span>
+        <h2 class="modal-heading">Standing By</h2>
+        <div class="modal-actions">
+          <button id="btn-resume" class="primary-btn" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="secondary-btn" type="button">RESTART</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="overlay-gameover" class="overlay hidden">
+      <div class="glass-card modal-card gameover-card">
+        <span id="go-kicker" class="banner-kicker">EXPEDITION ENDED</span>
+        <h2 id="go-title" class="modal-heading">Survey Complete</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="hud-label">SCORE</span>
+            <span id="go-score" class="stat-big">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">BEST</span>
+            <span id="go-best" class="stat-big stat-gold">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">SECTOR</span>
+            <span id="go-sector" class="stat-big">1</span>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">CAPTURES</span>
+            <span id="go-captures" class="stat-big">0</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-restart" class="primary-btn" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

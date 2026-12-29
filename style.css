@@ -1,0 +1,745 @@
+/* ============================================================
+   FJORD PLANIMETER — Glacial Brass & Frosted Glass UI Theme
+   ============================================================ */
+
+:root {
+  --bg-deep: #0b1f2e;
+  --glass-bg: rgba(11, 31, 46, 0.62);
+  --glass-bg-strong: rgba(10, 27, 41, 0.8);
+  --glass-border: rgba(190, 232, 248, 0.24);
+  --brass: #d9ad5f;
+  --brass-bright: #f2cf84;
+  --brass-dark: #8e692c;
+  --ice-cyan: #57e0f2;
+  --ice-pale: #e8f6fb;
+  --ice-muted: #9ec4d6;
+  --exact-green: #5ef0a8;
+  --warn-amber: #f7be59;
+  --danger-coral: #ff6e6e;
+  --shadow-lg: 0 18px 48px rgba(4, 15, 24, 0.45);
+  --radius-pill: 999px;
+  --radius-card: 20px;
+  --font-display: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--ice-pale);
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#game-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------------- HUD ---------------- */
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 8px 14px;
+  box-shadow: 0 8px 24px rgba(4, 15, 24, 0.25);
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 68px;
+}
+
+.hud-label {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ice-muted);
+  line-height: 1.1;
+}
+
+.hud-value {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ice-pale);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-combo {
+  background: linear-gradient(135deg, rgba(217, 173, 95, 0.28), rgba(94, 240, 168, 0.2));
+  border-color: rgba(242, 207, 132, 0.65);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 10px 12px;
+  animation: pulsePop 0.35s ease;
+}
+
+@keyframes pulsePop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.hud-pins {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.pins-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 173, 95, 0.45);
+  background: rgba(12, 28, 40, 0.6);
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pin-dot.active {
+  background: radial-gradient(circle at 35% 35%, #fff3c4, var(--brass) 65%, var(--brass-dark));
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 8px rgba(242, 207, 132, 0.55);
+}
+
+.pin-dot.lost {
+  transform: scale(0.82);
+  opacity: 0.4;
+}
+
+/* ---------------- Center Planimeter Dial ---------------- */
+.planimeter-dial {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(160deg, rgba(16, 40, 58, 0.84), rgba(9, 25, 38, 0.82));
+  border: 1.5px solid rgba(217, 173, 95, 0.58);
+  border-radius: 999px;
+  padding: 6px 18px 6px 8px;
+  box-shadow:
+    0 12px 32px rgba(4, 15, 24, 0.36),
+    inset 0 1px 0 rgba(255, 244, 214, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.planimeter-dial.state-exact {
+  border-color: var(--exact-green);
+  box-shadow:
+    0 0 28px rgba(94, 240, 168, 0.38),
+    inset 0 0 16px rgba(94, 240, 168, 0.14);
+}
+
+.planimeter-dial.state-over {
+  border-color: var(--danger-coral);
+  box-shadow:
+    0 0 24px rgba(255, 110, 110, 0.32),
+    inset 0 0 12px rgba(255, 110, 110, 0.12);
+}
+
+.planimeter-dial.state-under {
+  border-color: var(--brass-bright);
+}
+
+.dial-gauge {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.dial-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dial-ring-bg {
+  fill: rgba(7, 20, 31, 0.82);
+  stroke: rgba(217, 173, 95, 0.45);
+  stroke-width: 1.5;
+}
+
+.dial-ring-track {
+  fill: none;
+  stroke: rgba(158, 196, 214, 0.18);
+  stroke-width: 4;
+}
+
+.dial-ring-progress {
+  fill: none;
+  stroke: var(--ice-cyan);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 169.65;
+  stroke-dashoffset: 169.65;
+  transform: rotate(-90deg);
+  transform-origin: 32px 32px;
+  transition: stroke-dashoffset 0.16s ease, stroke 0.2s ease;
+}
+
+.dial-needle {
+  stroke: var(--brass-bright);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+#dial-needle-group {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dial-hub {
+  fill: var(--brass);
+  stroke: #0c2233;
+  stroke-width: 1.2;
+}
+
+.dial-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.readout-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+
+.readout-num {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-area {
+  color: var(--ice-cyan);
+  transition: color 0.15s ease;
+}
+
+.planimeter-dial.state-exact .readout-area {
+  color: var(--exact-green);
+}
+
+.planimeter-dial.state-over .readout-area {
+  color: var(--danger-coral);
+}
+
+.readout-target {
+  color: var(--brass-bright);
+}
+
+.readout-sep {
+  font-size: 1.25rem;
+  color: rgba(158, 196, 214, 0.45);
+  font-weight: 300;
+}
+
+.dial-meta {
+  border-left: 1px solid rgba(190, 232, 248, 0.18);
+  padding-left: 12px;
+  display: flex;
+  align-items: center;
+}
+
+/* ---------------- Timer & Buttons ---------------- */
+.hud-timer {
+  min-width: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.timer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.timer-val {
+  font-size: 1.05rem;
+  margin-top: 0;
+}
+
+.timer-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(190, 232, 248, 0.16);
+  overflow: hidden;
+}
+
+.timer-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--ice-cyan), #9ef4dc);
+  transition: width 0.2s linear, background 0.3s ease;
+}
+
+.hud-timer.low {
+  border-color: rgba(255, 110, 110, 0.7);
+  animation: timerPulse 0.9s ease-in-out infinite;
+}
+
+.hud-timer.low .timer-val {
+  color: var(--danger-coral);
+}
+
+.hud-timer.low .timer-bar-fill {
+  background: linear-gradient(90deg, #ff5e5e, var(--warn-amber));
+}
+
+@keyframes timerPulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(4, 15, 24, 0.25); }
+  50% { box-shadow: 0 0 18px rgba(255, 110, 110, 0.45); }
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--ice-pale);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(24, 58, 82, 0.8);
+  border-color: rgba(242, 207, 132, 0.55);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* ---------------- Bottom Bar ---------------- */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.control-hint {
+  font-size: 0.78rem;
+  color: rgba(232, 246, 251, 0.85);
+  background: rgba(9, 25, 38, 0.56);
+  border: 1px solid rgba(190, 232, 248, 0.18);
+  border-radius: 999px;
+  padding: 6px 14px;
+  backdrop-filter: blur(8px);
+  transition: opacity 0.6s ease;
+}
+
+.control-hint.faded {
+  opacity: 0;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.mini-btn {
+  border: 1px solid rgba(190, 232, 248, 0.28);
+  background: rgba(9, 25, 38, 0.68);
+  color: var(--ice-pale);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.mini-btn:hover {
+  background: rgba(24, 58, 82, 0.85);
+  border-color: var(--brass-bright);
+}
+
+.mini-btn:active {
+  transform: scale(0.95);
+}
+
+.mini-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------------- Sector Banner ---------------- */
+.sector-banner {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: 20px 38px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(12, 34, 50, 0.88), rgba(7, 22, 34, 0.84));
+  border: 1.5px solid rgba(242, 207, 132, 0.72);
+  box-shadow: 0 18px 50px rgba(3, 12, 20, 0.55), 0 0 36px rgba(87, 224, 242, 0.2);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  z-index: 15;
+  animation: bannerIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bannerIn {
+  from { opacity: 0; transform: translate(-50%, -44%) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.banner-kicker {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--brass-bright);
+  text-transform: uppercase;
+}
+
+.banner-title {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  margin-top: 4px;
+}
+
+.banner-sub {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--exact-green);
+  font-family: var(--font-mono);
+}
+
+/* ---------------- Overlays ---------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(9, 25, 38, 0.18), rgba(5, 16, 26, 0.52));
+  z-index: 20;
+}
+
+.overlay-title {
+  background: linear-gradient(180deg, rgba(6, 20, 32, 0.12) 0%, rgba(5, 18, 29, 0.42) 100%);
+}
+
+.glass-card {
+  width: 100%;
+  max-width: 470px;
+  background: linear-gradient(165deg, rgba(13, 35, 52, 0.78), rgba(7, 22, 34, 0.86));
+  border: 1px solid rgba(202, 236, 249, 0.28);
+  border-radius: var(--radius-card);
+  padding: 32px 30px;
+  text-align: center;
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.title-card {
+  border-color: rgba(217, 173, 95, 0.42);
+}
+
+.emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(8, 26, 39, 0.65);
+  border: 1px solid rgba(217, 173, 95, 0.35);
+  margin-bottom: 14px;
+  box-shadow: 0 0 24px rgba(87, 224, 242, 0.14);
+}
+
+.title-heading {
+  font-family: var(--font-display);
+  font-size: 2.05rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: #f4fbff;
+  text-shadow: 0 2px 18px rgba(87, 224, 242, 0.22);
+}
+
+.title-sub {
+  margin-top: 10px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: #b8dce9;
+}
+
+.title-meta {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 173, 95, 0.45);
+  background: rgba(217, 173, 95, 0.14);
+  color: var(--brass-bright);
+}
+
+.primary-btn {
+  margin-top: 22px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 232, 179, 0.65);
+  background: linear-gradient(135deg, #e0b462, #b88435);
+  color: #0b1c29;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(217, 173, 95, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(217, 173, 95, 0.36);
+}
+
+.primary-btn:active {
+  transform: translateY(1px);
+}
+
+.secondary-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(190, 232, 248, 0.3);
+  background: rgba(16, 42, 62, 0.55);
+  color: var(--ice-pale);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.secondary-btn:hover {
+  background: rgba(24, 58, 82, 0.78);
+  border-color: rgba(242, 207, 132, 0.55);
+}
+
+.controls-strip {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(190, 232, 248, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 0.74rem;
+  color: var(--ice-muted);
+}
+
+.controls-strip kbd {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(190, 232, 248, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ice-pale);
+  margin-right: 2px;
+}
+
+.modal-card {
+  max-width: 390px;
+}
+
+.modal-heading {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: #ffffff;
+  margin-top: 6px;
+}
+
+.modal-actions {
+  margin-top: 6px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 20px 0 6px;
+}
+
+.stat-box {
+  background: rgba(6, 20, 31, 0.55);
+  border: 1px solid rgba(190, 232, 248, 0.16);
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-big {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ice-pale);
+}
+
+.stat-gold {
+  color: var(--brass-bright);
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 780px) {
+  .hud {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .hud-center {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .planimeter-dial {
+    padding: 4px 14px 4px 6px;
+  }
+
+  .dial-gauge {
+    width: 42px;
+    height: 42px;
+  }
+
+  .readout-num {
+    font-size: 1.25rem;
+  }
+
+  .hud-stat {
+    min-width: 54px;
+    padding: 6px 10px;
+  }
+
+  .hud-timer {
+    min-width: 84px;
+    padding: 6px 10px;
+  }
+
+  .control-hint {
+    display: none;
+  }
+
+  .bottom-bar {
+    justify-content: flex-end;
+  }
+
+  .title-heading {
+    font-size: 1.65rem;
+  }
+}
