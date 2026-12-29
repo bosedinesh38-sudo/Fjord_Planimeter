@@ -1220,8 +1220,8 @@
       this.lastTickSec = -1;
 
       // Grid & floelayout
-      this.cols = 9;
-      this.rows = 6;
+      this.cols = 12;
+      this.rows = 10;
       this.cells = [];
       this.floeRect = { x: 0, y: 0, w: 0, h: 0, cellSize: 64 };
       this.targetArea = 6;
@@ -1395,19 +1395,13 @@
       this.capturesInSector = 0;
       this.capturesNeeded = sectorNum === 1 ? 3 : Math.min(5, 3 + Math.floor(sectorNum / 2));
 
-      // Medium-difficulty progressive grid sizing
-      if (sectorNum === 1) {
-        this.cols = 8;
-        this.rows = 6;
-      } else if (sectorNum === 2) {
-        this.cols = 9;
-        this.rows = 6;
-      } else if (sectorNum <= 4) {
-        this.cols = 10;
-        this.rows = 7;
+      // Accurate 12×10 (Levels 1–2) and 14×10 (Level 3+) glacier grids
+      if (sectorNum <= 2) {
+        this.cols = 12;
+        this.rows = 10;
       } else {
-        this.cols = 11;
-        this.rows = 7;
+        this.cols = 14;
+        this.rows = 10;
       }
 
       this.cells = [];
