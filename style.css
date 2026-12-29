@@ -52,6 +52,15 @@ body {
   overflow: hidden;
 }
 
+#game-root::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(4, 15, 25, 0.36) 100%);
+  z-index: 5;
+}
+
 #game-canvas {
   display: block;
   width: 100%;

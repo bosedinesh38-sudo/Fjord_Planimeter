@@ -2219,9 +2219,16 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(cx + 0.5, cy + 0.5, cellSize - 1, cellSize - 1);
           } else {
-            // Solid uncaptured snow glacier tile
+            // Solid uncaptured snow glacier tile with sculpted frost sheen
             ctx.fillStyle = cell.tint === 0 ? COLORS.iceTop : COLORS.iceTopAlt;
             ctx.fillRect(cx, cy, cellSize, cellSize);
+            // Soft sunlit top-left bevel highlight
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.fillRect(cx + 1, cy + 1, cellSize - 2, 2);
+            ctx.fillRect(cx + 1, cy + 1, 2, cellSize - 2);
+            // Subtle shadow bottom-right inner edge
+            ctx.fillStyle = 'rgba(54, 126, 154, 0.14)';
+            ctx.fillRect(cx + 1, cy + cellSize - 2, cellSize - 2, 1.5);
             ctx.strokeStyle = COLORS.gridLine;
             ctx.lineWidth = 1;
             ctx.strokeRect(cx + 0.5, cy + 0.5, cellSize - 1, cellSize - 1);
@@ -2377,9 +2384,21 @@
         ctx.lineWidth = 7.5;
         ctx.stroke();
 
+        // Luminous glowing planimeter trail
+        ctx.save();
+        ctx.shadowColor = lineCol;
+        ctx.shadowBlur = 16;
         ctx.strokeStyle = lineCol;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 4.2;
         ctx.stroke();
+        ctx.restore();
+
+        // Crisp bright inner core
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       // Diegetic live area badge right near centroid while tracing
